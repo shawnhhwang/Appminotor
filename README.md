@@ -1,1 +1,38 @@
-# Appminotor
+# AppMonitor
+
+基於 **.NET 8.0 WinForms** 的輕量級系統匣常駐監控工具，支援在**無系統管理員權限（同登入使用者）**下自動監控：
+- 桌面 GUI 程式（存活與視窗無回應偵測、含子程序樹強制重啟）
+- 本機 `.NET Web API` / Console 程式（`CommandLineContains` 精準比對 + HTTP/HTTPS 健康檢查連動重啟）
+- 外部 / 遠端 API（僅檢查、亮燈與記錄日誌）
+
+並內建防重啟風暴與熔斷機制（Circuit Breaker）、啟動寬限期、維護暫停模式、`appsettings.json` 熱重載、單一實例防護、使用者登入自啟（`HKCU\...\Run`）與 Serilog 每日滾動文字日誌。
+
+## 文件
+- 軟體規格書：[SPEC.md](./SPEC.md)
+- 使用者說明書：[USER_GUIDE.md](./USER_GUIDE.md)
+
+## 專案結構
+```text
+AppMonitor.sln
+├── src/
+│   ├── AppMonitor.Core/     # 監控排程、狀態機、程序與 API 健康檢查核心 (net8.0)
+│   └── AppMonitor.UI/       # WinForms 介面、系統匣、即時日誌與啟動整合 (net8.0-windows)
+└── tests/
+    └── AppMonitor.Tests/    # xUnit 單元測試 (net8.0)
+```
+
+## 建置與測試
+```bash
+dotnet restore
+dotnet build --configuration Release --no-restore
+dotnet test --configuration Release --no-build
+```
+
+## Windows 發佈
+```powershell
+# 需 .NET 8 Desktop Runtime
+dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release -r win-x64 --no-self-contained -o publish\win-x64
+
+# 獨立執行檔（免裝 Runtime）
+dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release -r win-x64 --self-contained true -o publish\win-x64-standalone
+```
