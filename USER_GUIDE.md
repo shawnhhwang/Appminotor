@@ -47,10 +47,22 @@ dotnet build AppMonitor.sln -c Release
 dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release -r win-x64 --no-self-contained -o publish\win-x64
 ```
 
-**方案 B：目標電腦未安裝 .NET 8（獨立執行，免裝 Runtime）**
+**方案 B：目標電腦未安裝 .NET 8（獨立單檔執行，免裝 Runtime）**
+
+直接使用專案根目錄的編譯指令碼，會自動執行單元測試並產出只含 `AppMonitor.exe` 與 `appsettings.json` 的部署資料夾（`publish\win-x64-standalone\`）：
 ```powershell
-dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release -r win-x64 --self-contained true -o publish\win-x64-standalone
+# Windows PowerShell
+.\build-standalone.ps1
+
+# 或直接雙擊 / CMD 執行
+.\build-standalone.bat
+
+# Linux / macOS 交叉編譯
+./build-standalone.sh
 ```
+常用參數：
+- PowerShell：`.\build-standalone.ps1 -Runtime win-x86 -OutputDir D:\Deploy\AppMonitor -SkipTests`
+- Bash：`./build-standalone.sh --runtime win-x86 --output ./out --skip-tests`
 
 > 提醒：發佈後請確認資料夾內包含 `AppMonitor.exe` 與 `appsettings.json`，並依現場需求編輯 `appsettings.json`。
 

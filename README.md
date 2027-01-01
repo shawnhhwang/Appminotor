@@ -30,9 +30,13 @@ dotnet test --configuration Release --no-build
 
 ## Windows 發佈
 ```powershell
-# 需 .NET 8 Desktop Runtime
-dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release -r win-x64 --no-self-contained -o publish\win-x64
+# 獨立單檔執行檔（免裝 .NET Runtime，建議使用指令碼）
+.\build-standalone.ps1          # PowerShell（Windows）
+.\build-standalone.bat          # CMD / 直接雙擊（Windows）
+./build-standalone.sh           # Bash（Linux / macOS 交叉編譯）
 
-# 獨立執行檔（免裝 Runtime）
-dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release -r win-x64 --self-contained true -o publish\win-x64-standalone
+# 需 .NET 8 Desktop Runtime（檔案較小）
+dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release -r win-x64 --no-self-contained -o publish\win-x64
 ```
+
+輸出位於 `publish\win-x64-standalone\`，內含單一 `AppMonitor.exe` 與外部可熱重載的 `appsettings.json`。
