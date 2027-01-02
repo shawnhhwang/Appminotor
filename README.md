@@ -35,7 +35,7 @@ dotnet test --configuration Release --no-build
 # 直接發佈（預設即為 win-x64 Self-Contained Single-File）
 dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release
 
-# 使用編譯指令碼（單一平台，預設 win-x64）
+# 使用編譯指令碼（預設略過單元測試，直接產出免 Runtime 單檔，預設 win-x64）
 .\build-standalone.ps1          # PowerShell（Windows）
 .\build-standalone.bat          # CMD / 直接雙擊（Windows）
 ./build-standalone.sh           # Bash（Linux / macOS 交叉編譯）

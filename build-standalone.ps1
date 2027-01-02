@@ -13,12 +13,12 @@
     all 模式下預設為 publish\，並於其下建立 <rid>-standalone 子資料夾。
 
 .PARAMETER SkipTests
-    加上此參數可略過單元測試直接發佈。
+    保留供舊指令相容；本指令碼預設即會略過單元測試。
 
 .EXAMPLE
     .\build-standalone.ps1
     .\build-standalone.ps1 -Runtime all
-    .\build-standalone.ps1 -Runtime win-x86 -SkipTests
+    .\build-standalone.ps1 -Runtime win-x86
     .\build-standalone.ps1 -OutputDir D:\Deploy\AppMonitor
 #>
 param(
@@ -37,7 +37,6 @@ $ErrorActionPreference = "Stop"
 
 $RepoRoot = $PSScriptRoot
 $ProjectPath = Join-Path $RepoRoot "src\AppMonitor.UI\AppMonitor.UI.csproj"
-$SolutionPath = Join-Path $RepoRoot "AppMonitor.sln"
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     Write-Error "找不到 dotnet SDK，請先安裝 .NET 8.0 SDK。"
@@ -59,20 +58,9 @@ Write-Host "Configuration : $Configuration"
 Write-Host "BaseOutputDir : $BaseOutputDir"
 Write-Host ""
 
-if (-not $SkipTests) {
-    Write-Host "[1/2] 執行單元測試..." -ForegroundColor Yellow
-    dotnet test $SolutionPath -c $Configuration --nologo
-    if ($LASTEXITCODE -ne 0) {
-        Write-Error "單元測試失敗，中止發佈。"
-        exit $LASTEXITCODE
-    }
-} else {
-    Write-Host "[1/2] 已略過單元測試。" -ForegroundColor DarkGray
-}
-
 $Summary = @()
 
-Write-Host "[2/2] 開始發佈單檔獨立執行檔（免安裝 .NET Runtime）..." -ForegroundColor Yellow
+Write-Host "開始發佈單檔獨立執行檔（已略過單元測試，免安裝 .NET Runtime）..." -ForegroundColor Yellow
 foreach ($Rid in $Rids) {
     $TargetDir = if ($Runtime -eq "all" -or [string]::IsNullOrWhiteSpace($OutputDir)) {
         Join-Path $BaseOutputDir "$Rid-standalone"

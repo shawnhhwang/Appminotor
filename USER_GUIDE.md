@@ -48,7 +48,7 @@ dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release
 
 ### 3.2 使用指令碼批次發佈（建議）
 
-直接使用專案根目錄的編譯指令碼，會自動執行單元測試並產出只含 `AppMonitor.exe` 與 `appsettings.json` 的部署資料夾（`publish\<rid>-standalone\`）：
+直接使用專案根目錄的編譯指令碼，會略過單元測試並直接產出只含 `AppMonitor.exe` 與 `appsettings.json` 的部署資料夾（`publish\<rid>-standalone\`）：
 ```powershell
 # Windows PowerShell
 .\build-standalone.ps1
@@ -61,9 +61,9 @@ dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release
 ```
 常用參數：
 - PowerShell：`.\build-standalone.ps1 -Runtime all`（一次產出 `win-x64`、`win-x86`、`win-arm64` 三個免 Runtime 版本）
-- PowerShell：`.\build-standalone.ps1 -Runtime win-x86 -OutputDir D:\Deploy\AppMonitor -SkipTests`
+- PowerShell：`.\build-standalone.ps1 -Runtime win-x86 -OutputDir D:\Deploy\AppMonitor`
 - Bash：`./build-standalone.sh --runtime all`
-- Bash：`./build-standalone.sh --runtime win-x86 --output ./out --skip-tests`
+- Bash：`./build-standalone.sh --runtime win-x86 --output ./out`
 
 > 提醒：發佈後請確認資料夾內包含 `AppMonitor.exe` 與 `appsettings.json`。若只單獨複製 `AppMonitor.exe` 到新主機，首次啟動也會自動建立預設的 `appsettings.json`，再透過內建「系統設定」介面新增監控目標即可。
 

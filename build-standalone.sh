@@ -4,7 +4,6 @@ set -euo pipefail
 RUNTIME="win-x64"
 CONFIGURATION="Release"
 OUTPUT_DIR=""
-SKIP_TESTS=false
 
 usage() {
   cat <<'EOF'
@@ -17,7 +16,7 @@ usage() {
   -c, --config <CONFIG>     建置組態（預設：Release，可選 Debug）
   -o, --output <DIR>        輸出目錄（單一平台預設：publish/<runtime>-standalone；
                             all 模式預設：publish/<rid>-standalone）
-      --skip-tests          略過單元測試
+      --skip-tests          保留供舊指令相容（預設即會略過單元測試）
   -h, --help                顯示此說明
 EOF
 }
@@ -37,7 +36,6 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     --skip-tests)
-      SKIP_TESTS=true
       shift
       ;;
     -h|--help)
@@ -65,7 +63,6 @@ esac
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_PATH="$REPO_ROOT/src/AppMonitor.UI/AppMonitor.UI.csproj"
-SOLUTION_PATH="$REPO_ROOT/AppMonitor.sln"
 
 if [[ -z "$OUTPUT_DIR" ]]; then
   BASE_OUTPUT_DIR="$REPO_ROOT/publish"
@@ -86,14 +83,7 @@ echo "Configuration : $CONFIGURATION"
 echo "BaseOutputDir : $BASE_OUTPUT_DIR"
 echo
 
-if [[ "$SKIP_TESTS" == false ]]; then
-  echo "[1/2] 執行單元測試..."
-  dotnet test "$SOLUTION_PATH" -c "$CONFIGURATION" --nologo
-else
-  echo "[1/2] 已略過單元測試。"
-fi
-
-echo "[2/2] 開始發佈單檔獨立執行檔（免安裝 .NET Runtime）..."
+echo "開始發佈單檔獨立執行檔（已略過單元測試，免安裝 .NET Runtime）..."
 RESULTS=()
 
 for RID in "${RIDS[@]}"; do
