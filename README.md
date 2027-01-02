@@ -5,7 +5,7 @@
 - 本機 `.NET Web API` / Console 程式（`CommandLineContains` 精準比對 + HTTP/HTTPS 健康檢查連動重啟）
 - 外部 / 遠端 API（僅檢查、亮燈與記錄日誌）
 
-並內建防重啟風暴與熔斷機制（Circuit Breaker）、啟動寬限期、維護暫停模式、`appsettings.json` 熱重載、單一實例防護、使用者登入自啟（`HKCU\...\Run`）與 Serilog 每日滾動文字日誌。
+並內建防重啟風暴與熔斷機制（Circuit Breaker）、啟動寬限期、維護暫停模式、**循序啟動 Loading 畫面**、**內建「系統設定」圖形介面**、`appsettings.json` 缺失自動建立與熱重載、單一實例防護、使用者登入自啟（`HKCU\...\Run`）與 Serilog 每日滾動文字日誌。
 
 ## 文件
 - 軟體規格書：[SPEC.md](./SPEC.md)
@@ -30,13 +30,17 @@ dotnet test --configuration Release --no-build
 
 ## Windows 發佈
 ```powershell
-# 獨立單檔執行檔（免裝 .NET Runtime，建議使用指令碼）
+# 單一平台獨立單檔執行檔（免裝 .NET Runtime，預設 win-x64）
 .\build-standalone.ps1          # PowerShell（Windows）
 .\build-standalone.bat          # CMD / 直接雙擊（Windows）
 ./build-standalone.sh           # Bash（Linux / macOS 交叉編譯）
+
+# 一次編譯所有 Windows 平台（win-x64 / win-x86 / win-arm64）
+.\build-standalone.ps1 -Runtime all
+./build-standalone.sh --runtime all
 
 # 需 .NET 8 Desktop Runtime（檔案較小）
 dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release -r win-x64 --no-self-contained -o publish\win-x64
 ```
 
-輸出位於 `publish\win-x64-standalone\`，內含單一 `AppMonitor.exe` 與外部可熱重載的 `appsettings.json`。
+輸出位於 `publish\<rid>-standalone\`，內含單一 `AppMonitor.exe` 與外部可熱重載的 `appsettings.json`（若僅複製 `AppMonitor.exe`，首次啟動亦會自動建立預設設定檔）。

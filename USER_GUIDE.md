@@ -61,10 +61,12 @@ dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release -r win-x64 --no
 ./build-standalone.sh
 ```
 常用參數：
+- PowerShell：`.\build-standalone.ps1 -Runtime all`（一次產出 `win-x64`、`win-x86`、`win-arm64` 三個免 Runtime 版本）
 - PowerShell：`.\build-standalone.ps1 -Runtime win-x86 -OutputDir D:\Deploy\AppMonitor -SkipTests`
+- Bash：`./build-standalone.sh --runtime all`
 - Bash：`./build-standalone.sh --runtime win-x86 --output ./out --skip-tests`
 
-> 提醒：發佈後請確認資料夾內包含 `AppMonitor.exe` 與 `appsettings.json`，並依現場需求編輯 `appsettings.json`。
+> 提醒：發佈後請確認資料夾內包含 `AppMonitor.exe` 與 `appsettings.json`。若只單獨複製 `AppMonitor.exe` 到新主機，首次啟動也會自動建立預設的 `appsettings.json`，再透過內建「系統設定」介面新增監控目標即可。
 
 ---
 
@@ -187,7 +189,22 @@ AppMonitor 會在程式目錄讀取 `appsettings.json`，並**支援熱重載**�
 
 ## 5. 介面與操作說明
 
-### 5.1 狀態燈號說明
+### 5.1 啟動 Loading 畫面
+開啟 `AppMonitor.exe` 時會先顯示 **循序啟動 Loading 視窗**（顯示目前版本與架構），依序完成 5 個初始化步驟並即時更新進度條：
+1. 初始化執行環境與日誌系統（若缺少 `appsettings.json` 會自動建立）
+2. 載入並驗證設定檔 `appsettings.json`
+3. 建立核心服務與監控排程器
+4. 套用登入啟動設定並啟動背景引擎
+5. 準備主視窗與系統匣介面
+
+### 5.2 內建「系統設定」介面
+可由工具列的「**系統設定**」或右鍵系統匣選單的「**系統設定**」開啟，無須手動編寫 JSON：
+- **一般設定**：檢查週期、最大平行檢查數、啟動隱藏至系統匣、登入自啟（`HKCU\...\Run`）、日誌保留天數、正常檢查紀錄、UI 即時日誌行數上限。
+- **預設防護與熔斷**：全域連續失敗閾值、未執行立即啟動、寬限期、強制終止逾時、冷卻時間、時間窗最大重啟次數與熔斷重置分鐘數。
+- **監控目標管理**：新增、編輯（雙擊項目）、複製、刪除、上下移排序，支援以瀏覽對話框選取 `.exe` 與資料夾，並完整支援 `Process` / `ProcessAndApi` / `ApiOnly` 與進階防護覆寫。
+- 儲存時會先執行驗證，並以**原子寫入**更新 `appsettings.json`（保留 `${ENV_VAR}` 佔位符），觸發熱重載立即生效；亦可隨時點「開啟原始 JSON」以文字編輯器檢視。
+
+### 5.3 狀態燈號說明
 
 | 燈號 | 狀態 | 說明 |
 |---|---|---|
@@ -199,7 +216,7 @@ AppMonitor 會在程式目錄讀取 `appsettings.json`，並**支援熱重載**�
 | 🟣 紫燈 | **寬限中 (Cooldown)** | 剛啟動完成，等待程式完成初始化 |
 | ⚪ 灰燈 | **暫停 (Paused)** | 已手動暫停、設定停用或處於維護模式 |
 
-### 5.2 工具列與系統匣操作
+### 5.4 工具列與系統匣操作
 - **關閉視窗（`X`）**：預設**縮小至右下角系統匣繼續監控**，不會關閉程式。
 - **雙擊系統匣圖示**：還原顯示主視窗。
 - **系統匣圖示顏色**：反映整體健康狀態（綠：全部正常、黃：有項目緩慢、紅：有異常/熔斷、灰：已暫停）。
@@ -207,11 +224,12 @@ AppMonitor 會在程式目錄讀取 `appsettings.json`，並**支援熱重載**�
   - 顯示主視窗
   - 立即全部檢查
   - 暫停監控（15 / 30 / 60 分鐘自動恢復，或持續暫停）／恢復監控
+  - 系統設定
   - 開啟設定檔（`appsettings.json`）
   - 開啟日誌資料夾
   - **結束 AppMonitor**（跳出確認視窗後才真正停止監控並結束）
 
-### 5.3 單項右鍵操作（主視窗清單）
+### 5.5 單項右鍵操作（主視窗清單）
 - **立即檢查此項**：不等倒數，立刻檢查該目標。
 - **強制重啟此項**：立即執行強制終止與重新啟動（`ApiOnly` 無效）。
 - **暫停 / 恢復此項**：單獨暫停某個正在更新或維護的程式。

@@ -18,6 +18,7 @@ public sealed class TrayIconService : IDisposable
         Action checkAllNow,
         Action<TimeSpan?> pauseGlobal,
         Action resumeGlobal,
+        Action openSettings,
         Action openConfig,
         Action openLogs,
         Action requestExit)
@@ -43,6 +44,7 @@ public sealed class TrayIconService : IDisposable
         _menu.Items.Add(_pauseMenu);
         _menu.Items.Add(_resumeMenu);
         _menu.Items.Add(new ToolStripSeparator());
+        _menu.Items.Add("系統設定", null, (_, _) => openSettings());
         _menu.Items.Add("開啟設定檔 (appsettings.json)", null, (_, _) => openConfig());
         _menu.Items.Add("開啟日誌資料夾", null, (_, _) => openLogs());
         _menu.Items.Add(new ToolStripSeparator());

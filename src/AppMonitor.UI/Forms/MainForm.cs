@@ -21,6 +21,7 @@ public sealed class MainForm : Form
     private TrayIconService? _trayService;
     private bool _allowExit;
     private bool _initialHidePending;
+    private bool _settingsOpen;
     private bool _snapshotDirty = true;
     private bool _logDirty = true;
     private MonitorOverviewSnapshot? _latestSnapshot;
@@ -79,7 +80,10 @@ public sealed class MainForm : Form
         _resumeButton = new ToolStripButton("恢復監控") { Visible = false };
         _resumeButton.Click += (_, _) => _orchestrator.ResumeGlobal();
 
-        var btnConfig = new ToolStripButton("開啟設定檔");
+        var btnSettings = new ToolStripButton("系統設定");
+        btnSettings.Click += (_, _) => OpenSettingsDialog();
+
+        var btnConfig = new ToolStripButton("開啟設定檔 (JSON)");
         btnConfig.Click += (_, _) => OpenPath(_configPath);
 
         var btnLogs = new ToolStripButton("開啟日誌資料夾");
@@ -93,6 +97,7 @@ public sealed class MainForm : Form
             _pauseButton,
             _resumeButton,
             new ToolStripSeparator(),
+            btnSettings,
             btnConfig,
             btnLogs,
             _runModeLabel
@@ -267,6 +272,7 @@ public sealed class MainForm : Form
             checkAllNow: () => _ = RunSafeAsync(() => _orchestrator.CheckAllNowAsync()),
             pauseGlobal: d => _orchestrator.SetGlobalPause(d),
             resumeGlobal: _orchestrator.ResumeGlobal,
+            openSettings: OpenSettingsDialog,
             openConfig: () => OpenPath(_configPath),
             openLogs: () => OpenPath(_logDir),
             requestExit: ConfirmAndExit);
@@ -490,6 +496,31 @@ public sealed class MainForm : Form
         if (_logDirty)
         {
             RefreshLogView();
+        }
+    }
+
+    private void OpenSettingsDialog()
+    {
+        if (_settingsOpen)
+        {
+            if (!Visible)
+                RestoreFromTray();
+            Activate();
+            return;
+        }
+
+        _settingsOpen = true;
+        try
+        {
+            using var dlg = new SettingsForm(_configPath, OpenPath);
+            IWin32Window? owner = Visible ? this : null;
+            if (owner is null)
+                dlg.StartPosition = FormStartPosition.CenterScreen;
+            dlg.ShowDialog(owner);
+        }
+        finally
+        {
+            _settingsOpen = false;
         }
     }
 
