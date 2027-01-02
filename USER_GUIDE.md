@@ -34,22 +34,21 @@
 ## 3. 取得、建置與發佈
 
 ### 3.1 直接編譯執行
+`AppMonitor.UI.csproj` 已預設啟用 **Self-Contained Single-File（`win-x64`，免安裝 .NET Runtime）**：
 ```powershell
 dotnet build AppMonitor.sln -c Release
 ```
 編譯完成後，執行檔位於：
-`src\AppMonitor.UI\bin\Release\net8.0-windows\AppMonitor.exe`
+`src\AppMonitor.UI\bin\Release\net8.0-windows\win-x64\AppMonitor.exe`
 
-### 3.2 發佈為 Windows 部署包
-
-**方案 A：目標電腦已安裝 .NET 8 Desktop Runtime（檔案較小）**
+直接執行不帶額外參數的發佈指令，也會產出獨立單檔執行包（位於 `src\AppMonitor.UI\bin\Release\net8.0-windows\win-x64\publish\`）：
 ```powershell
-dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release -r win-x64 --no-self-contained -o publish\win-x64
+dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release
 ```
 
-**方案 B：目標電腦未安裝 .NET 8（獨立單檔執行，免裝 Runtime）**
+### 3.2 使用指令碼批次發佈（建議）
 
-直接使用專案根目錄的編譯指令碼，會自動執行單元測試並產出只含 `AppMonitor.exe` 與 `appsettings.json` 的部署資料夾（`publish\win-x64-standalone\`）：
+直接使用專案根目錄的編譯指令碼，會自動執行單元測試並產出只含 `AppMonitor.exe` 與 `appsettings.json` 的部署資料夾（`publish\<rid>-standalone\`）：
 ```powershell
 # Windows PowerShell
 .\build-standalone.ps1

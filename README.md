@@ -29,8 +29,13 @@ dotnet test --configuration Release --no-build
 ```
 
 ## Windows 發佈
+`AppMonitor.UI.csproj` 已預設為 **Self-Contained Single-File（`win-x64`，免安裝 .NET Runtime）**，直接執行 `dotnet build -c Release` 或不帶參數的 `dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release` 即會產出獨立單檔執行檔。
+
 ```powershell
-# 單一平台獨立單檔執行檔（免裝 .NET Runtime，預設 win-x64）
+# 直接發佈（預設即為 win-x64 Self-Contained Single-File）
+dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release
+
+# 使用編譯指令碼（單一平台，預設 win-x64）
 .\build-standalone.ps1          # PowerShell（Windows）
 .\build-standalone.bat          # CMD / 直接雙擊（Windows）
 ./build-standalone.sh           # Bash（Linux / macOS 交叉編譯）
@@ -38,9 +43,6 @@ dotnet test --configuration Release --no-build
 # 一次編譯所有 Windows 平台（win-x64 / win-x86 / win-arm64）
 .\build-standalone.ps1 -Runtime all
 ./build-standalone.sh --runtime all
-
-# 需 .NET 8 Desktop Runtime（檔案較小）
-dotnet publish src\AppMonitor.UI\AppMonitor.UI.csproj -c Release -r win-x64 --no-self-contained -o publish\win-x64
 ```
 
-輸出位於 `publish\<rid>-standalone\`，內含單一 `AppMonitor.exe` 與外部可熱重載的 `appsettings.json`（若僅複製 `AppMonitor.exe`，首次啟動亦會自動建立預設設定檔）。
+預設發佈輸出位於 `src\AppMonitor.UI\bin\Release\net8.0-windows\win-x64\publish\`，使用指令碼則輸出至 `publish\<rid>-standalone\`，內含單一 `AppMonitor.exe` 與外部可熱重載的 `appsettings.json`（若僅複製 `AppMonitor.exe`，首次啟動亦會自動建立預設設定檔）。
